@@ -1,0 +1,128 @@
+<!DOCTYPE HTML>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Resume</title>
+    <style type="text/css">
+      html,
+      body {
+        font-family: sans-serif;
+        margin: 0;
+        padding: 0;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        max-width: 800px;
+      }
+      p {
+        margin: 0;
+        font-size: 0.9rem;
+        line-height: 1.25;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      @page {
+        margin-top: 2rem;
+        margin-bottom: 3rem;
+      }
+      @page:first {
+        margin-top: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <header style="background-color: #ffe14b; padding: 1rem;">
+      <h3 style="margin-top: 1rem"><%= name %></h3>
+      <ul style="display: flex; list-style: none; padding-left: 0">
+        <% links.forEach(function(link) { %>
+        <li style="display: flex; align-items: center; margin-right: 1rem">
+          <img src="<%= link.icon %>" style="width: 1rem; height: 1rem; margin-right: 0.5rem">
+          <a href="<%= link.url %>"><%= link.name %></a>
+        </li>
+        <% }) %>
+      </ul>
+      <div style="display: flex; justify-content: space-between">
+        <div style="background-color: white; width: 48%; border-radius: 1rem; padding: 1.25rem 1rem; font-size: 0.85rem; line-height: 1.2;">
+          <table style="border-collapse: collapse; width: 100%;">
+            <tr>
+              <td style="border-right: 1px solid black; vertical-align: top; padding-right: 0.5rem;"><strong>Current Role</strong></td>
+              <td style="padding: 0 0.5rem 1rem 0; padding-left: 0.5rem"><%= currentRole %></td>
+            </tr>
+            <tr>
+              <td style="border-right: 1px solid black; vertical-align: top"><strong>Experience</strong></td>
+              <td style="padding-bottom: 1rem; padding-left: 0.5rem"><%= experience %></td>
+            </tr>
+            <tr>
+              <td style="border-right: 1px solid black; vertical-align: top; padding-right: 0.5rem;"><strong>Technologies</strong></td>
+              <td style="padding-left: 0.5rem;"><%= technologies %></td>
+            </tr>
+          </table>
+        </div>
+        <div style="background-color: white; width: 48%; border-radius: 1rem; padding: 1.25rem; font-size: 0.9rem">
+          <p style="margin-bottom: 0.5rem"><strong><%= blurb.title %></strong></p>
+          <p><%= blurb.description %></p>
+        </div>
+      </div>
+    </header>
+    <main style="padding: 1rem">
+      <aside style="margin-bottom: 10rem;">
+        <h3 style="margin: 1rem 0 0.5rem">Experience</h3>
+        <% workExperience.forEach(function(experience) { %>
+        <header style="display: flex; justify-content: space-between; font-size: 0.9rem">
+          <p style="margin-bottom: 0.5rem">
+            <strong><%= experience.title %>, <a href="<%= experience.company.url %>" style="text-decoration: underline"><%= experience.company.name %></a></strong>
+          </p>
+          <p style="color: #666;"><%= experience.startDate %> - <%= experience.endDate %> (<%= experience.duration %>)</p>
+        </header>
+        <p style="font-size: 0.9rem; color: #666"><%= experience.industry %></p>
+        <ul style="display: flex; list-style: none; padding-left: 0; margin-bottom: 1.5rem;">
+          <% experience.skills.forEach(function(skill) { %>
+          <li style="background-color: #ddd; border-radius: 1rem; padding: 0.5rem 0.75rem; margin-right: 0.5rem; font-size: 0.85rem"><%= skill %></li>
+          <% }) %>
+        </ul>
+        <ul style="padding-left: 1rem; margin-bottom: 3rem; font-size: 0.9rem; line-height: 1.25">
+          <% experience.highlights.forEach(function(highlight) { %>
+          <li style="margin-bottom: 0.75rem"><%= highlight %></li>
+          <% }) %>
+        </ul>
+        <% }) %>
+      </aside>
+      <aside style="margin-bottom: 3rem;">
+        <h2 style="margin: 2rem 0">Projects</h2>
+        <% projects.forEach(function(project) { %>
+        <p>
+          <strong><%= project.title %></strong>
+            <% if (project.url != "") { %>
+            <img src="data:image/svg+xml,%3Csvg width='24' height='24' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='2'%3E%3Cpath d='M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71'/%3E%3Cpath d='M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71'/%3E%3C/g%3E%3C/svg%3E" style="width: 1rem; height: 1rem; margin: 0 0.5rem">
+            <a href="<%= project.url %>" style="text-decoration: underline"><%= project.url %></a>
+            <% } %>
+        </p>
+        <ul style="display: flex; list-style: none; padding-left: 0">
+          <% project.skills.forEach(function(skill) { %>
+          <li style="background-color: #ddd; border-radius: 1rem; padding: 0.5rem 0.75rem; margin-right: 0.5rem; font-size: 0.85rem"><%= skill %></li>
+          <% }) %>
+        </ul>
+        <p style="margin-bottom: 2rem; line-height: 1.25"><%= project.description %></p>
+        <% }) %>
+      </aside>
+      <aside>
+        <h2 style="margin: 2rem 0">More about me</h2>
+        <div
+          style="display: grid; grid-gap: 1.5rem 1rem; grid-template-columns: 1fr 1fr"
+        >
+          <% additional.forEach(function(additional) { %>
+          <div>
+            <p style="margin-bottom: 0.5rem"><strong><%= additional.title %></strong></p>
+            <p><%= additional.description %></p>
+          </div>
+          <% }) %>
+        </div>
+      </aside>
+    </main>
+  </body>
+</html>
