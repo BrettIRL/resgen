@@ -9,7 +9,7 @@ import { validateCommand, ValidateArgs } from "./commands/validate";
 yargs(hideBin(process.argv))
   .command<GenerateArgs>(
     "generate",
-    "Render the resume PDF",
+    "Render the resume (PDF by default, or HTML)",
     (y) =>
       y
         .option("data", { alias: "d", default: "data.json", type: "string" })
@@ -18,7 +18,31 @@ yargs(hideBin(process.argv))
           default: "template.ejs",
           type: "string",
         })
-        .option("output", { alias: "o", default: "resume.pdf", type: "string" }),
+        .option("output", {
+          alias: "o",
+          default: "resume.pdf",
+          type: "string",
+          coerce: (output: string) => {
+            const explicit =
+              process.argv.includes("-o") || process.argv.includes("--output");
+            if (explicit) return output;
+            const filetypeFlag = process.argv.find(
+              (a) => a === "-f" || a === "--filetype",
+            );
+            if (filetypeFlag) {
+              const idx = process.argv.indexOf(filetypeFlag);
+              const value = process.argv[idx + 1];
+              if (value === "html") return "resume.html";
+            }
+            return output;
+          },
+        })
+        .option("filetype", {
+          alias: "f",
+          default: "pdf",
+          choices: ["pdf", "html"] as const,
+          describe: "Output format",
+        }),
     generateCommand,
   )
   .command<PreviewArgs>(
