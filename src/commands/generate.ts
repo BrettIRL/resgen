@@ -1,4 +1,5 @@
 import { promises as fs } from "fs";
+import { spawn } from "child_process";
 import { Arguments } from "yargs";
 import { render } from "../render";
 import { pdfToFile } from "../pdf";
@@ -11,6 +12,34 @@ export interface GenerateArgs {
   template: string;
   output: string;
   filetype: Filetype;
+  open: boolean;
+}
+
+function openInDefaultViewer(path: string): void {
+  let cmd: string;
+  let args: string[];
+  switch (process.platform) {
+    case "darwin":
+      cmd = "open";
+      args = [path];
+      break;
+    case "win32":
+      cmd = "cmd";
+      args = ["/c", "start", "", path];
+      break;
+    default:
+      cmd = "xdg-open";
+      args = [path];
+  }
+  try {
+    const child = spawn(cmd, args, { detached: true, stdio: "ignore" });
+    child.on("error", (err) => {
+      console.error(`Could not open ${path}: ${err.message}`);
+    });
+    child.unref();
+  } catch (err) {
+    console.error(`Could not open ${path}: ${(err as Error).message}`);
+  }
 }
 
 export async function generateCommand(
@@ -36,9 +65,12 @@ export async function generateCommand(
   if (argv.filetype === "html") {
     await fs.writeFile(argv.output, html);
     console.log(`HTML written to ${argv.output}`);
-    return;
+  } else {
+    await pdfToFile(html, argv.output);
+    console.log(`PDF generated successfully at ${argv.output}`);
   }
 
-  await pdfToFile(html, argv.output);
-  console.log(`PDF generated successfully at ${argv.output}`);
+  if (argv.open) {
+    openInDefaultViewer(argv.output);
+  }
 }

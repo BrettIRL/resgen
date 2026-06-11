@@ -42,6 +42,12 @@ yargs(hideBin(process.argv))
           default: "pdf",
           choices: ["pdf", "html"] as const,
           describe: "Output format",
+        })
+        .option("open", {
+          alias: "O",
+          type: "boolean",
+          default: false,
+          describe: "Open the output in the default viewer after writing",
         }),
     generateCommand,
   )
