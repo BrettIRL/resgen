@@ -1,11 +1,10 @@
 import { promises as fs } from "fs";
 import { spawn } from "child_process";
 import { Arguments } from "yargs";
-import { render } from "../render.js";
-import { pdfToFile } from "../pdf.js";
-import { confirmOverwrite } from "../confirm.js";
-
-export type Filetype = "pdf" | "html";
+import { render } from "../lib/render.js";
+import { pdfToFile } from "../lib/pdf.js";
+import { assertWritable } from "../lib/confirm.js";
+import { Filetype } from "../lib/types.js";
 
 export interface GenerateArgs {
   data: string;
@@ -45,32 +44,23 @@ function openInDefaultViewer(path: string): void {
 export async function generateCommand(
   argv: Arguments<GenerateArgs>,
 ): Promise<void> {
-  let exists = false;
-  try {
-    await fs.access(argv.output);
-    exists = true;
-  } catch {
-    // ENOENT or other - assume does not exist
-  }
-  if (exists) {
-    const ok = await confirmOverwrite(argv.output);
-    if (!ok) {
-      console.log("Aborted; file unchanged.");
-      process.exit(1);
-    }
-  }
+  const output = argv.output.includes(".")
+    ? argv.output
+    : `${argv.output}.${argv.filetype}`;
+
+  await assertWritable(output);
 
   const html = await render(argv.data, argv.template);
 
   if (argv.filetype === "html") {
-    await fs.writeFile(argv.output, html);
-    console.log(`HTML written to ${argv.output}`);
+    await fs.writeFile(output, html);
+    console.log(`HTML written to ${output}`);
   } else {
-    await pdfToFile(html, argv.output);
-    console.log(`PDF generated successfully at ${argv.output}`);
+    await pdfToFile(html, output);
+    console.log(`PDF generated successfully at ${output}`);
   }
 
   if (argv.open) {
-    openInDefaultViewer(argv.output);
+    openInDefaultViewer(output);
   }
 }

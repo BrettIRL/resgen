@@ -3,13 +3,15 @@ import { promises as fs } from "fs";
 import * as path from "path";
 import { fileURLToPath } from "node:url";
 import { scaffoldCommand } from "../src/commands/scaffold.js";
-import { scaffoldData } from "../src/scaffold-data.js";
-import { confirmOverwrite } from "../src/confirm.js";
+import { scaffoldData } from "../src/lib/scaffold-data.js";
+import { assertWritable, confirmOverwrite } from "../src/lib/confirm.js";
 
-vi.mock("../src/confirm.js", () => ({
+vi.mock("../src/lib/confirm.js", () => ({
   confirmOverwrite: vi.fn(),
+  assertWritable: vi.fn(),
 }));
 
+const mockedAssertWritable = vi.mocked(assertWritable);
 const mockedConfirm = vi.mocked(confirmOverwrite);
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -26,6 +28,8 @@ afterAll(async () => {
 
 beforeEach(() => {
   vi.mocked(confirmOverwrite).mockReset();
+  vi.mocked(assertWritable).mockReset();
+  vi.mocked(assertWritable).mockResolvedValue(undefined);
   vi.spyOn(console, "log").mockImplementation(() => {});
 });
 
@@ -39,6 +43,7 @@ describe("scaffold", () => {
     await scaffoldCommand({ output: out } as never);
     const raw = await fs.readFile(out, "utf-8");
     expect(JSON.parse(raw)).toEqual(scaffoldData);
+    expect(mockedAssertWritable).toHaveBeenCalledWith(out);
   });
 
   test("user says yes: file is overwritten with scaffold data", async () => {
@@ -51,25 +56,21 @@ describe("scaffold", () => {
     expect(await fs.readFile(out, "utf-8")).toBe(
       JSON.stringify(scaffoldData, null, 2) + "\n",
     );
-    expect(mockedConfirm).toHaveBeenCalledWith(out);
+    expect(mockedAssertWritable).toHaveBeenCalledWith(out);
   });
 
-  test("user says no: file unchanged, process.exit(1) called", async () => {
+  test("user says no: assertWritable handles the abort, file unchanged", async () => {
     const out = path.join(FIXTURES_DIR, "no.json");
     const original = "original contents";
     await fs.writeFile(out, original);
-    mockedConfirm.mockResolvedValue(false);
-
-    const exitSpy = vi
-      .spyOn(process, "exit")
-      .mockImplementation((() => {
-        throw new Error("__exit__");
-      }) as never);
+    mockedAssertWritable.mockImplementation(() => {
+      throw new Error("__exit__");
+    });
 
     await expect(scaffoldCommand({ output: out } as never)).rejects.toThrow(
       "__exit__",
     );
-    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(mockedAssertWritable).toHaveBeenCalledWith(out);
     expect(await fs.readFile(out, "utf-8")).toBe(original);
   });
 });

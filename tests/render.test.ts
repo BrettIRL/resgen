@@ -2,7 +2,7 @@ import { describe, test, expect, beforeAll, afterAll } from "vitest";
 import { promises as fs } from "fs";
 import * as path from "path";
 import { fileURLToPath } from "node:url";
-import { render } from "../src/render.js";
+import { render } from "../src/lib/render.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const TEST_DIR = path.resolve(__dirname, "../.test-tmp/render");

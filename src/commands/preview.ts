@@ -1,8 +1,8 @@
 import * as http from "http";
 import * as path from "path";
 import { Arguments } from "yargs";
-import { render } from "../render.js";
-import { watchFiles, WatchHandle } from "../watch.js";
+import { render } from "../lib/render.js";
+import { watchFiles, WatchHandle } from "../lib/watch.js";
 
 export interface PreviewArgs {
   data: string;

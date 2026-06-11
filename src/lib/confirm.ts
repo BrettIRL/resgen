@@ -1,4 +1,5 @@
 import * as readline from "readline";
+import { promises as fs } from "fs";
 
 export async function confirmOverwrite(path: string): Promise<boolean> {
   if (!process.stdin.isTTY) {
@@ -16,4 +17,17 @@ export async function confirmOverwrite(path: string): Promise<boolean> {
       resolve(/^y(es)?$/i.test(answer.trim()));
     });
   });
+}
+
+export async function assertWritable(path: string): Promise<void> {
+  try {
+    await fs.access(path);
+  } catch {
+    return;
+  }
+  const ok = await confirmOverwrite(path);
+  if (!ok) {
+    console.log("Aborted; file unchanged.");
+    process.exit(1);
+  }
 }
