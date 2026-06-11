@@ -1,6 +1,7 @@
 import { promises as fs } from "fs";
 import { Arguments } from "yargs";
 import { scaffoldData } from "../scaffold-data";
+import { confirmOverwrite } from "../confirm";
 
 export interface ScaffoldArgs {
   output: string;
@@ -15,9 +16,11 @@ export async function scaffoldCommand(argv: Arguments<ScaffoldArgs>): Promise<vo
     // ENOENT or other - assume does not exist
   }
   if (exists) {
-    throw new Error(
-      `${argv.output} already exists; remove it or pass --output <other>`,
-    );
+    const ok = await confirmOverwrite(argv.output);
+    if (!ok) {
+      console.log("Aborted; file unchanged.");
+      process.exit(1);
+    }
   }
   await fs.writeFile(argv.output, JSON.stringify(scaffoldData, null, 2) + "\n");
   console.log(`Wrote scaffold data to ${argv.output}`);
