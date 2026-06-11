@@ -1,6 +1,6 @@
 import { promises as fs } from "fs";
 import ejs from "ejs";
-import { Resume } from "./types";
+import { Resume } from "./types.js";
 
 export async function render(dataPath: string, templatePath: string): Promise<string> {
   const dataRaw = await fs.readFile(dataPath, "utf-8");

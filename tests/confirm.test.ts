@@ -1,5 +1,5 @@
 import { describe, test, expect, beforeEach, afterEach } from "vitest";
-import { confirmOverwrite } from "../src/confirm";
+import { confirmOverwrite } from "../src/confirm.js";
 
 const originalIsTTY = process.stdin.isTTY;
 

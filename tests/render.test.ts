@@ -1,8 +1,10 @@
 import { describe, test, expect, beforeAll, afterAll } from "vitest";
 import { promises as fs } from "fs";
 import * as path from "path";
-import { render } from "../src/render";
+import { fileURLToPath } from "node:url";
+import { render } from "../src/render.js";
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const TEST_DIR = path.resolve(__dirname, "../.test-tmp/render");
 const FIXTURES_DIR = path.join(TEST_DIR, "fixtures");
 

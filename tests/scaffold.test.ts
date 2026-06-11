@@ -1,16 +1,18 @@
 import { describe, test, expect, beforeAll, afterAll, beforeEach, afterEach, vi } from "vitest";
 import { promises as fs } from "fs";
 import * as path from "path";
-import { scaffoldCommand } from "../src/commands/scaffold";
-import { scaffoldData } from "../src/scaffold-data";
-import { confirmOverwrite } from "../src/confirm";
+import { fileURLToPath } from "node:url";
+import { scaffoldCommand } from "../src/commands/scaffold.js";
+import { scaffoldData } from "../src/scaffold-data.js";
+import { confirmOverwrite } from "../src/confirm.js";
 
-vi.mock("../src/confirm", () => ({
+vi.mock("../src/confirm.js", () => ({
   confirmOverwrite: vi.fn(),
 }));
 
 const mockedConfirm = vi.mocked(confirmOverwrite);
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const TEST_DIR = path.resolve(__dirname, "../.test-tmp/scaffold");
 const FIXTURES_DIR = path.join(TEST_DIR, "fixtures");
 

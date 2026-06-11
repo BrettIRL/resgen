@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 import yargs from "yargs";
 import { hideBin } from "yargs/helpers";
-import { generateCommand, GenerateArgs } from "./commands/generate";
-import { previewCommand, PreviewArgs } from "./commands/preview";
-import { scaffoldCommand, ScaffoldArgs } from "./commands/scaffold";
-import { validateCommand, ValidateArgs } from "./commands/validate";
+import { generateCommand, GenerateArgs } from "./commands/generate.js";
+import { previewCommand, PreviewArgs } from "./commands/preview.js";
+import { scaffoldCommand, ScaffoldArgs } from "./commands/scaffold.js";
+import { validateCommand, ValidateArgs } from "./commands/validate.js";
 
 yargs(hideBin(process.argv))
   .command<GenerateArgs>(

@@ -1,7 +1,7 @@
 import { promises as fs } from "fs";
 import { Arguments } from "yargs";
-import { scaffoldData } from "../scaffold-data";
-import { confirmOverwrite } from "../confirm";
+import { scaffoldData } from "../scaffold-data.js";
+import { confirmOverwrite } from "../confirm.js";
 
 export interface ScaffoldArgs {
   output: string;

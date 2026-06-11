@@ -1,9 +1,9 @@
 import { promises as fs } from "fs";
 import { spawn } from "child_process";
 import { Arguments } from "yargs";
-import { render } from "../render";
-import { pdfToFile } from "../pdf";
-import { confirmOverwrite } from "../confirm";
+import { render } from "../render.js";
+import { pdfToFile } from "../pdf.js";
+import { confirmOverwrite } from "../confirm.js";
 
 export type Filetype = "pdf" | "html";
 

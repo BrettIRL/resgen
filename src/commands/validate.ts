@@ -1,5 +1,5 @@
 import { Arguments } from "yargs";
-import { validate } from "../validate";
+import { validate } from "../validate.js";
 
 export interface ValidateArgs {
   data: string;

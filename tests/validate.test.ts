@@ -2,7 +2,7 @@ import { describe, test, expect, beforeEach, afterEach } from "vitest";
 import { promises as fs } from "fs";
 import * as os from "os";
 import * as path from "path";
-import { validate } from "../src/validate";
+import { validate } from "../src/validate.js";
 
 let tmpDir: string;
 
